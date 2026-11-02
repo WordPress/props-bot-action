@@ -5,7 +5,7 @@
 
 This GitHub Action Helps with collecting contributors associated with a pull request by commenting with a formatted list of contributors.
 
-Contributors are collected from the pull request's commits, including people credited in `Co-authored-by` trailers, its reviews and comments, and the issues it closes and their comments. Bots and coding agents are left out.
+Contributors are collected from the pull request's commits, including people credited in `Co-authored-by` trailers, its reviews and comments, the issues it closes and their comments, and the reporters of the WordPress.org Trac tickets linked in its description. Bots and coding agents are left out.
 
 For a full breakdown of the WordPress project's Props best practices, please consult the [Making WordPress Core Handbook](https://make.wordpress.org/core/handbook/best-practices/contributor-attribution-props/).
 
@@ -76,7 +76,7 @@ Anyone with write access to the repository can adjust the props by commenting on
 
 `@propsbot add <username>` looks for a GitHub account first. When there is none by that name, the username is taken as a WordPress.org username, and added if that account exists. A WordPress.org username is the one in the address of the profile, `profiles.wordpress.org/<username>/`.
 
-`@propsbot remove <username>` leaves out both the GitHub user and the WordPress.org user of that name. WordPress.org users are contributors listed without a GitHub account: those added by their WordPress.org username, and co-authors from a `Co-authored-by: <name> <username@git.wordpress.org>` trailer that GitHub couldn't match to an account.
+`@propsbot remove <username>` leaves out both the GitHub user and the WordPress.org user of that name. WordPress.org users are contributors listed without a GitHub account: those added by their WordPress.org username, co-authors from a `Co-authored-by: <name> <username@git.wordpress.org>` trailer that GitHub couldn't match to an account, and reporters of linked Trac tickets.
 
 When a username belongs to different people on GitHub and WordPress.org, `<username>@git.wordpress.org` stands for the WordPress.org user only, in both commands. For example, `@propsbot remove paul` followed by `@propsbot add paul@git.wordpress.org` leaves out the GitHub user and gives props to the WordPress.org user. The order matters, since the most recent command wins.
 
