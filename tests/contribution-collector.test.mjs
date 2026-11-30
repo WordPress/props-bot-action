@@ -251,12 +251,12 @@ describe( 'getContributorsList', () => {
 		const { getContributorsList } = await importCollector();
 		const contributorsList = await getContributorsList();
 
-		assert.deepEqual( lookedUpUsers, [
+		assert.deepEqual( lookedUpUsers, [ 'committer', 'co-author' ] );
+		assert.deepEqual( contributorsList.unlinked, [
 			'committer',
 			'co-author',
 			'unlinked@example.com',
 		] );
-		assert.deepEqual( contributorsList.unlinked, lookedUpUsers );
 	} );
 
 	it( 'credits unmatched authors with a WordPress.org email by that username, once, if it exists and is not removed', async () => {
@@ -463,10 +463,13 @@ describe( 'getContributorsList', () => {
 	} );
 
 	it( 'finds no contributors when the only one is an added username that does not exist', async () => {
-		globalThis.fetch = async ( url, { method } ) =>
-			'HEAD' === method
-				? { ok: false, status: 404 }
-				: { json: async () => ( {} ) };
+		globalThis.fetch = async ( url, { method, body } ) => {
+			if ( 'HEAD' === method ) {
+				return { ok: false, status: 404 };
+			}
+			lookedUpUsers.push( ...JSON.parse( body ).github_user );
+			return { json: async () => ( {} ) };
+		};
 		GitHub.prototype.getContributorData = async () => ( {
 			commits: { nodes: [] },
 			reviews: { nodes: [] },
@@ -486,5 +489,6 @@ describe( 'getContributorsList', () => {
 		const { getContributorsList } = await importCollector();
 
 		assert.equal( await getContributorsList(), undefined );
+		assert.deepEqual( lookedUpUsers, [] );
 	} );
 } );
