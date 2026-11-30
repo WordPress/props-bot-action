@@ -430,6 +430,13 @@ describe( 'getContributorsList', () => {
 			'Co-authored-by: paul <paul@git.wordpress.org>',
 		] );
 		assert.deepEqual( contributorsList.unlinked, [ 'GH-User' ] );
+		// WordPress.org users added by username carry their generated `@git.wordpress.org` address.
+		assert.deepEqual( contributorsList.contributors, [
+			{ github: 'reviewer', email: null, wporg: 'reviewer-slug' },
+			{ github: 'GH-User', email: null, wporg: null },
+			{ github: null, email: 'added@git.wordpress.org', wporg: 'added' },
+			{ github: null, email: 'paul@git.wordpress.org', wporg: 'paul' },
+		] );
 		assert.deepEqual( checkedProfiles, [
 			'https://profiles.wordpress.org/added/',
 			'https://profiles.wordpress.org/paul/',

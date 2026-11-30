@@ -25,7 +25,7 @@ outputs:
     comment-body:
         description: 'The fully rendered props message in the `format` specified. Empty when no contributors were found.'
     contributors:
-        description: 'The contributors as a JSON array, in the order they are credited. Each entry has a `github` username, an `email` for commit authors without a GitHub account, and a `wporg` username, each `null` when unknown. An empty array when no contributors were found.'
+        description: 'The contributors as a JSON array, in the order they are credited. Each entry has a `github` username, an `email` for contributors without a GitHub account, and a `wporg` username, each `null` when unknown. The `email` is the address from a commit, or the `<username>@git.wordpress.org` address generated for a WordPress.org user added with `@propsbot add`. An empty array when no contributors were found.'
 runs:
     using: 'node24'
     main: 'dist/index.js'
