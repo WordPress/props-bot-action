@@ -6,6 +6,7 @@ import * as github from '@actions/github';
  *
  * @param {Array} githubUsers
  * @return {Promise<Array>} The WordPress.org user data.
+ * @throws {Error} When the lookup fails.
  */
 export async function getWPOrgData( githubUsers ) {
 	// Collect WordPress.org usernames
@@ -23,7 +24,15 @@ export async function getWPOrgData( githubUsers ) {
 				github.context.repo.repo,
 		},
 		body: JSON.stringify( { github_user: githubUsers } ),
-	} ).then( ( response ) => response.json() );
+	} ).then( ( response ) => {
+		// An error response would otherwise read as nobody having linked their accounts.
+		if ( ! response.ok ) {
+			throw new Error(
+				`Could not look up the WordPress.org accounts: HTTP ${ response.status }`
+			);
+		}
+		return response.json();
+	} );
 }
 
 /**

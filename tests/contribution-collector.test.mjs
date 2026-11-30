@@ -102,7 +102,7 @@ describe( 'getContributorsList', () => {
 		lookedUpUsers = [];
 		globalThis.fetch = async ( url, { body } ) => {
 			lookedUpUsers.push( ...JSON.parse( body ).github_user );
-			return { json: async () => ( {} ) };
+			return { ok: true, json: async () => ( {} ) };
 		};
 	} );
 
@@ -114,8 +114,27 @@ describe( 'getContributorsList', () => {
 		delete process.env.INPUT_TOKEN;
 	} );
 
+	it( 'fails instead of listing everyone as unlinked when the WordPress.org lookup fails', async () => {
+		// The lookup rejects requests with more than 100 entries this way.
+		globalThis.fetch = async () => ( { ok: false, status: 400 } );
+		GitHub.prototype.getContributorData = async () => ( {
+			commits: { nodes: [] },
+			reviews: { nodes: [ { author: actor( 'reviewer' ) } ] },
+			comments: { nodes: [] },
+			closingIssuesReferences: { nodes: [] },
+		} );
+
+		const { getContributorsList } = await importCollector();
+
+		await assert.rejects(
+			getContributorsList(),
+			/Could not look up the WordPress\.org accounts: HTTP 400/
+		);
+	} );
+
 	it( 'logs the collected contributors in debug mode', async () => {
 		globalThis.fetch = async () => ( {
+			ok: true,
 			json: async () => ( { reviewer: { slug: 'reviewer-slug' } } ),
 		} );
 		GitHub.prototype.getContributorData = async () => ( {
@@ -267,6 +286,7 @@ describe( 'getContributorsList', () => {
 				return { ok: ! url.includes( '/missing/' ) };
 			}
 			return {
+				ok: true,
 				json: async () => ( { reviewer: { slug: 'reviewer-slug' } } ),
 			};
 		};
@@ -343,6 +363,7 @@ describe( 'getContributorsList', () => {
 				return { ok: true, status: 200 };
 			}
 			return {
+				ok: true,
 				json: async () => ( { reviewer: { slug: 'reviewer-slug' } } ),
 			};
 		};
@@ -417,7 +438,7 @@ describe( 'getContributorsList', () => {
 					status: url.includes( '/flaky/' ) ? 503 : 404,
 				};
 			}
-			return { json: async () => ( {} ) };
+			return { ok: true, json: async () => ( {} ) };
 		};
 		GitHub.prototype.getContributorData = async () => ( {
 			commits: { nodes: [] },
@@ -468,7 +489,7 @@ describe( 'getContributorsList', () => {
 				return { ok: false, status: 404 };
 			}
 			lookedUpUsers.push( ...JSON.parse( body ).github_user );
-			return { json: async () => ( {} ) };
+			return { ok: true, json: async () => ( {} ) };
 		};
 		GitHub.prototype.getContributorData = async () => ( {
 			commits: { nodes: [] },
