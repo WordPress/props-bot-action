@@ -38399,18 +38399,18 @@ async function getContributorsList() {
 		userData[ username ] = { login: username };
 	}
 
-	const githubUsers = [];
-	Object.keys( contributors ).forEach( ( key ) => {
-		contributors[ key ].forEach( ( contributor ) => {
-			githubUsers.push( contributor );
-		} );
-	} );
-
 	// No contributors were gathered.
-	if ( githubUsers.length === 0 ) {
+	if (
+		contributorTypes.every( ( type ) => 0 === contributors[ type ].size )
+	) {
 		info( 'No contributors found.' );
 		return;
 	}
+
+	// Contributors without a GitHub account are keyed by email, which the lookup can't match and which count against its limit.
+	const githubUsers = contributorTypes
+		.flatMap( ( type ) => [ ...contributors[ type ] ] )
+		.filter( ( contributor ) => ! contributor.includes( '@' ) );
 
 	core_debug( 'GitHub contributor usernames:' );
 	debugValue( githubUsers );
@@ -38420,7 +38420,8 @@ async function getContributorsList() {
 	contributorLists.github = [];
 
 	// Collect WordPress.org usernames
-	const wpOrgData = await getWPOrgData( githubUsers );
+	const wpOrgData =
+		githubUsers.length > 0 ? await getWPOrgData( githubUsers ) : {};
 	contributorLists.svn = [];
 
 	core_debug( 'WordPress.org raw data:' );
